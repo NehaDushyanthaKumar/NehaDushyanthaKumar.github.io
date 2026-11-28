@@ -38,9 +38,8 @@ params:
     subtitle: "Postgraduate Researcher @ University of St. Andrews"
     imageUrl: "profile.jpg" # Place your image in the static folder as profile.jpg
     imageTitle: "<portrait>" # optional
-    imageWidth: 420 # custom size
-    imageHeight: 280 # custom size
-
+    imageWidth: 680 # custom size
+    imageHeight: 453 # custom size
   socialIcons: # optional
     - name: "github"
       url: "https://github.com/"
