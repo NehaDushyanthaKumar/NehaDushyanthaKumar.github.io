@@ -14,7 +14,7 @@ const profile = {
 const atlasProjects = [
   { id: 'brown-dwarf-atmospheres', atlasLabel: 'Brown Dwarfs' },
   { id: 'sub-neptune-atmospheres', atlasLabel: 'Sub-Neptune Atmospheres' },
-  { id: 'super-puff-atmopsheres', atlasLabel: 'Super-Puff Atmospheres' },
+  { id: 'super-puff-atmospheres', atlasLabel: 'Super-Puff Atmospheres' },
 ]
 
 const navigation = [

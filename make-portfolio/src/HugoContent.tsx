@@ -16,14 +16,14 @@ export const hugoPages = [
 ]
 
 const images = {
-  '/images/gems-logo2.png': { src: gemsLogo, alt: 'GEMS-JWST collaboration logo', width: 1252, height: 932, className: 'w-full max-w-72' },
-  '/images/eres-2025.jpeg': { src: eresPhoto, alt: 'Photo from the 2025 Emerging Researchers in Exoplanet Science meeting', width: 1880, height: 923, className: 'w-full' },
+  '/images/gems-logo2.png': { src: gemsLogo, alt: 'GEMS-JWST collaboration logo', width: 1252, height: 932, className: 'w-full max-w-72 bg-white p-4' },
+  '/images/eres-2025.jpeg': { src: eresPhoto, alt: 'Photo from the 2025 Emerging Researchers in Exoplanet Science meeting', width: 1880, height: 923, className: 'w-full bg-surface' },
 }
 
 function ContentImage({ image }: { image: (typeof images)[keyof typeof images] }) {
   const [failed, setFailed] = useState(false)
   if (failed) return <span className="block rounded-lg border border-line bg-surface p-4">{image.alt} unavailable</span>
-  return <img {...image} onError={() => setFailed(true)} loading="lazy" className={`${image.className} h-auto rounded-lg border border-line bg-surface`}/>
+  return <img {...image} onError={() => setFailed(true)} loading="lazy" className={`${image.className} h-auto rounded-lg border border-line`}/>
 }
 
 const components: Components = {
