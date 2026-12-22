@@ -78,15 +78,16 @@ function Planet({ project, index }: { project: typeof atlasProjects[number]; ind
   )
 }
 
-const homePanel = 'min-h-[max(0px,calc(100dvh-var(--home-header)))] motion-safe:[grid-area:1/1]'
+const homePanel = 'motion-safe:[grid-area:1/1]'
 
 function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
   return (
-    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity)`}>
-      <div className="mx-auto w-full max-w-[1200px] px-5 py-[min(2.75rem,4dvh)] sm:px-8 sm:pt-14 sm:pb-10">
-        <h2 id="atlas-title" className="font-display text-[clamp(2.1rem,4vw,3.4rem)] leading-none tracking-[-.04em]">Research Experience</h2>
-        <div className="relative mx-auto mt-3 grid max-w-[940px] sm:mt-5 sm:grid-cols-3">
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1 hidden h-[195px] w-full overflow-visible sm:block" viewBox="0 0 970 195" preserveAspectRatio="none">
+    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex min-h-(--home-atlas-height) items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity) lg:pb-[max(0px,calc(14dvh-var(--home-footer)))]`}>
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-3 sm:px-8 sm:[@media(min-height:501px)]:pt-14 sm:[@media(min-height:501px)]:pb-10">
+        <h2 id="atlas-title" className="font-display text-[clamp(2.1rem,4vw,3.4rem)] leading-none tracking-[-.04em] [@media(max-height:500px)]:text-[clamp(1.5rem,4vw,2rem)]">Research Experience</h2>
+        <p className="mt-1 text-sm leading-5 text-muted">Select a planet to explore the research</p>
+        <div className="relative mx-auto mt-2 grid max-w-[940px] sm:mt-1 sm:grid-cols-3">
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1 hidden h-[195px] w-full overflow-visible sm:block [@media(max-height:500px)]:h-full" viewBox="0 0 970 195" preserveAspectRatio="none">
             <path d="M0 119C179 3 358 16 499 85s298 92 471-15M0 151c169-104 319-108 483-38s342 68 487-15" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
           </svg>
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full sm:hidden" viewBox="0 0 260 580" preserveAspectRatio="none">
@@ -96,11 +97,14 @@ function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null>
             {[[4, 24], [12, 63], [31, 17], [35, 54], [41, 33], [59, 12], [65, 72], [72, 49], [87, 27], [96, 58], [21, 88]].map(([x, y], i) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={i % 3 === 0 ? 1.7 : 1} opacity={i % 3 === 0 ? .85 : .55}/>)}
           </svg>
           {atlasProjects.map((project, index) => (
-            <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-[min(11rem,19dvh)] flex-col items-center justify-start rounded-xl px-1 pb-3 sm:min-h-44 sm:px-3 sm:pb-5 ${index === 1 ? 'sm:pt-6' : ''}`}>
-              <span className="block w-full max-w-[min(194px,22dvh)] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px]">
+            <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-11 flex-col items-center justify-start rounded-xl px-1 pb-2 sm:px-3 sm:[@media(min-height:501px)]:min-h-44 sm:[@media(min-height:501px)]:pb-5 ${index === 1 ? 'sm:pt-2 sm:[@media(min-height:501px)]:pt-6' : ''}`}>
+              <span className="block w-full max-w-[min(194px,calc(var(--home-atlas-height)*.235))] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px] sm:[@media(max-height:500px)]:max-w-[min(212px,32dvh)]">
                 <span className="flex justify-center transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"><span className="block w-full motion-safe:animate-[float_7s_ease-in-out_infinite] motion-safe:[animation-delay:var(--phase)]"><Planet project={project} index={index}/></span></span>
               </span>
-              <span className="relative bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px]">{project.atlasLabel}</span>
+              <span className="relative inline-flex items-center justify-center gap-1.5 bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px] [@media(max-height:500px)]:text-base">
+                {project.atlasLabel}
+                <Icon name="diagonal" className="size-3.5 shrink-0 text-muted group-hover:text-ink group-focus-visible:text-ink"/>
+              </span>
             </Link>
           ))}
         </div>
@@ -147,7 +151,7 @@ function Layout() {
       </header>
 
       <main id="main" tabIndex={-1} className="grow outline-none"><Outlet /></main>
-      <footer className="border-t border-line">
+      <footer className={`border-t border-line${path === '/' ? ' relative z-10 bg-page' : ''}`}>
         <p className="px-5 py-5 text-center text-sm text-muted">© {new Date().getFullYear()} {profile.name}</p>
       </footer>
     </div>
@@ -172,7 +176,8 @@ function Home() {
     const atlas = atlasRef.current
     const canvas = canvasRef.current
     const header = document.querySelector('header')
-    if (!scene || !stage || !distance || !intro || !atlas || !canvas || !header) return
+    const footer = document.querySelector('footer')
+    if (!scene || !stage || !distance || !intro || !atlas || !canvas || !header || !footer) return
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
@@ -233,6 +238,7 @@ function Home() {
     const syncSize = () => {
       headerHeight = header.offsetHeight
       scene.style.setProperty('--home-header', `${headerHeight}px`)
+      scene.style.setProperty('--home-footer', `${footer.offsetHeight}px`)
       schedule()
     }
     const stop = () => {
@@ -255,6 +261,7 @@ function Home() {
     intersection.observe(stage)
     const resize = new ResizeObserver(syncSize)
     resize.observe(header)
+    resize.observe(footer)
     resize.observe(stage)
     resize.observe(canvas)
     syncSize()
@@ -278,21 +285,21 @@ function Home() {
     const atlas = atlasRef.current
     if (!scene || !distance || !atlas || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    const headerHeight = document.querySelector('header')?.offsetHeight ?? 66
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      atlas.scrollIntoView({ behavior: 'instant' })
+      window.scrollTo({ top: atlas.getBoundingClientRect().top + window.scrollY - headerHeight, behavior: 'instant' })
       atlas.focus({ preventScroll: true })
       return
     }
-    const headerHeight = document.querySelector('header')?.offsetHeight ?? 66
     focusAtlas.current = true
     window.scrollTo({ top: scene.getBoundingClientRect().top + window.scrollY + distance.offsetHeight - headerHeight, behavior: 'smooth' })
   }
 
   return (
-    <div ref={sceneRef} className="relative [--home-header:66px] [--intro-opacity:1] [--atlas-opacity:0]">
+    <div ref={sceneRef} className="relative [--home-header:66px] [--home-footer:61px] [--home-atlas-height:max(0px,calc(100dvh-var(--home-header)-var(--home-footer)))] [--intro-opacity:1] [--atlas-opacity:0] motion-safe:mb-[calc(0px-var(--home-footer))]">
       <div ref={stageRef} className="isolate motion-safe:sticky motion-safe:top-(--home-header) motion-safe:grid motion-safe:items-start">
-      <section ref={introRef} aria-labelledby="intro-title" className={`${homePanel} flex flex-col items-center justify-center overflow-x-clip px-5 py-5 text-center sm:px-8 motion-safe:opacity-(--intro-opacity)`}>
-        <div className="relative isolate mx-auto w-full max-w-[min(416px,52dvh)]">
+      <section ref={introRef} aria-labelledby="intro-title" className={`${homePanel} flex min-h-[max(0px,calc(100dvh-var(--home-header)))] flex-col items-center justify-center overflow-x-clip px-5 py-5 text-center sm:px-8 motion-safe:opacity-(--intro-opacity) [@media(max-height:500px)]:py-3`}>
+        <div className="relative isolate mx-auto w-full max-w-[min(416px,52dvh)] [@media(max-height:500px)]:max-w-[48dvh]">
           <svg aria-hidden="true" className="pointer-events-none absolute -top-4 left-1/2 -z-10 h-[calc(100%+2rem)] w-[108%] -translate-x-1/2 sm:w-[144%] md:w-[172%]" viewBox="0 0 720 286" preserveAspectRatio="none">
             <g fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity=".37" strokeDasharray="1 6.5" strokeLinecap="round">
               <path vectorEffect="non-scaling-stroke" d="M18 219C99 242 223 202 369 140S620 40 706 66"/>
@@ -307,14 +314,16 @@ function Home() {
             {portraitFailed ? <div className="grid size-full place-content-center justify-items-center gap-3"><Icon name="orbit" className="size-10"/>Portrait unavailable</div> : <img src={profile.portrait} alt="Neha Dushyantha Kumar writing equations on a whiteboard" width="1100" height="733" onError={() => setPortraitFailed(true)} className="size-full object-cover object-center"/>}
           </div>
         </div>
-        <h1 id="intro-title" className="mx-auto mt-6 max-w-[840px] font-display text-[clamp(2.5rem,6.2vw,4.55rem)] leading-[1.06] tracking-[-.045em]">{profile.name}</h1>
-        <p className="mt-4 text-[clamp(1rem,2.1vw,1.2rem)] text-muted">Postgraduate Researcher · University of St Andrews</p>
-        <a href="#atlas" onClick={scrollToResearch} aria-label="Scroll to research experience" className="mt-5 inline-grid size-11 place-items-center rounded-full border border-line hover:bg-surface"><Icon name="down"/></a>
+        <h1 id="intro-title" className="mx-auto mt-6 max-w-[840px] font-display text-[clamp(2.5rem,6.2vw,4.55rem)] leading-[1.06] tracking-[-.045em] [@media(max-height:500px)]:mt-2.5 [@media(max-height:500px)]:text-[clamp(1.6rem,5vw,2.25rem)]">{profile.name}</h1>
+        <p className="mt-4 text-[clamp(1rem,2.1vw,1.2rem)] text-muted [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:text-sm">Postgraduate Researcher · University of St Andrews</p>
+        <a href="#atlas" onClick={scrollToResearch} aria-label="Scroll to research experience" className="mt-5 inline-grid size-11 place-items-center rounded-full border border-line hover:bg-surface [@media(max-height:500px)]:mt-2.5"><Icon name="down"/></a>
       </section>
       <ResearchMap sectionRef={atlasRef}/>
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[max(0px,calc(100dvh-var(--home-header)))] w-full motion-reduce:hidden"/>
       </div>
       <div ref={distanceRef} aria-hidden="true" className="h-[100svh] motion-reduce:hidden"/>
+      {/* Let the footer enter in front of the still-pinned stage, without lengthening the transition. */}
+      <div aria-hidden="true" className="h-(--home-footer) motion-reduce:hidden"/>
     </div>
   )
 }
