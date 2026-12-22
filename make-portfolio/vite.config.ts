@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { hugoSourceFiles } from './vite.hugo-sources'
 
 
 // Vite config — https://vitejs.dev/config/
@@ -37,6 +38,7 @@ react(),
       },
     },
     server: {
+      fs: { allow: hugoSourceFiles },
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,

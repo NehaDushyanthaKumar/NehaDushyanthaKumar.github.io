@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider, useLocation } from 'react-router'
+import { HugoContent, hugoPages } from './HugoContent'
 
 const siteBase = import.meta.env.VITE_GITHUB_PAGES === '1' ? import.meta.env.BASE_URL : '/'
 
@@ -8,19 +9,13 @@ const profile = {
   name: 'Neha Dushyantha Kumar',
   email: 'nehadushyanth@gmail.com',
   portrait: `${siteBase}assets/neha-profile.webp`,
-  linkedin: 'https://www.linkedin.com/in/neha-dushyantha-kumar/',
-  github: 'https://github.com/NehaDushyanthaKumar',
 }
 
-const preprint = 'https://arxiv.org/abs/2601.18769'
-const projects = [
-  { id: 'brown-dwarf-atmospheres', title: 'Brown Dwarf Atmospheres', atlasLabel: 'Brown Dwarfs', role: 'Postgraduate Researcher · University of St Andrews', detail: 'August 2026–present · Advisor: Dr. Ryan MacDonald', description: 'I analyze James Webb Space Telescope spectra of some of the lowest-mass brown dwarfs discovered to date. These objects in the young cluster IC 348 show an unusual absorption feature compared with other brown dwarfs.' },
-  { id: 'sub-neptune-atmospheres', title: 'Sub-Neptune Atmospheres', atlasLabel: 'Sub-Neptune Atmospheres', role: 'Undergraduate Research Assistant · Pennsylvania State University', detail: 'January 2025–present · Advisor: Dr. Jessica Libby-Roberts', description: 'Is K2-18 b a water-rich Hycean world or a rocky-core sub-Neptune? I investigated how intrinsic temperature and vertical mixing affect predicted molecular abundances and whether spectra can distinguish between those interpretations.', link: [preprint, 'Read the preprint'] },
-  { id: 'super-puff-atmopsheres', title: 'Super-Puff Atmospheres', atlasLabel: 'Super-Puff Atmospheres', role: 'Undergraduate Research Assistant · Pennsylvania State University', detail: 'January 2024–January 2025 · Advisor: Dr. Jessica Libby-Roberts', description: 'I used PICASO atmospheric models to test whether high internal temperatures or low atmospheric metallicity could explain the inflated radius of the low-density gas giant TOI-3757 b. I varied the model chemistry and mixing to predict molecular abundances and transmission spectra.' },
-  { id: 'gems-collaboration', title: 'GEMS Collaboration', role: 'Collaborator · Remote', detail: 'December 2023–present', description: 'I collaborate with GEMS-JWST, an international team using the James Webb Space Telescope to study giant exoplanets around M-dwarf stars.', link: ['https://gemsjwst.github.io/team.html', 'Meet the GEMS-JWST team'] },
+const atlasProjects = [
+  { id: 'brown-dwarf-atmospheres', atlasLabel: 'Brown Dwarfs' },
+  { id: 'sub-neptune-atmospheres', atlasLabel: 'Sub-Neptune Atmospheres' },
+  { id: 'super-puff-atmospheres', atlasLabel: 'Super-Puff Atmospheres' },
 ]
-
-const atlasProjects = projects.filter(project => project.atlasLabel)
 
 const navigation = [
   ['Research Experiences', '/research'],
@@ -28,20 +23,6 @@ const navigation = [
   ['Conferences', '/conferences'],
   ['CV', '/cv'],
   ['Contact Me', '/contact'],
-]
-
-const experiences = [
-  { title: 'Dr. David Toews Ecology Lab', role: 'Undergraduate Research Assistant · Pennsylvania State University', detail: 'October–December 2025', description: 'I supported conservation research on the Kirtland’s warbler in the Toews Lab. The experience gave me a biological perspective that complements my work on atmospheric chemistry.', link: ['https://davetoews.com/', 'Visit the Toews Lab'] },
-  { title: 'Exo-MAFT: Multi-Wavelength Atmospheric Feature Tracker for Exoplanets', role: 'Developer · Code/Astro 2025', detail: 'July 2025–present', description: 'I developed Exo-MAFT to track atmospheric features across wavelength ranges and compare JWST transmission spectra from NIRISS, NIRSpec, NIRCam, and MIRI.', link: [`${profile.github}/Exo-MAFT/`, 'View Exo-MAFT on GitHub'] },
-]
-
-const subNeptuneTalk = 'The Role of Intrinsic Temperature and Vertical Mixing in Characterizing Sub-Neptune Atmospheres'
-const subNeptuneAbstract = 'Atmospheric models often assume fixed values for intrinsic temperature and vertical mixing, even though both affect atmospheric chemistry. Using PICASO and VULCAN models of K2-18 b analogs, we found that varying these parameters changes the predicted abundances of methane, carbon dioxide, carbon monoxide, and ammonia. Models with both sub-Neptune and Hycean-world compositions can reproduce published transmission spectra, highlighting the need to explore a wider range of thermal and mixing parameters.'
-const conferences = [
-  { id: 'scottish-exoplanet-and-brown-dwarfs-meeting', title: 'Scottish Exoplanet and Brown Dwarfs Meeting', role: 'Talk · St Andrews, UK', detail: 'September 1, 2026', description: subNeptuneTalk, abstractSummary: subNeptuneAbstract },
-  { id: 'american-astronomical-society-aas', title: 'American Astronomical Society (AAS)', role: 'Talk · Phoenix, AZ, USA', detail: 'January 4–8, 2026', description: subNeptuneTalk, abstractSummary: subNeptuneAbstract },
-  { id: 'emerging-researchers-in-exoplanet-science-eres-x', title: 'Emerging Researchers in Exoplanet Science (ERES) X', role: 'Talk · Princeton University, NJ, USA', detail: 'June 16–17, 2025', description: 'Mini-Neptune or Water-World? Investigating methane abundance as a key atmospheric tracer.', abstractSummary: 'JWST observations of K2-18 b revealed methane in a hydrogen-rich atmosphere, raising the question of whether it is a rocky-core mini-Neptune or a water-rich Hycean planet. This talk explores whether mini-Neptunes can produce comparable methane abundances and how atmospheric chemistry, internal heat, and vertical mixing affect that interpretation.' },
-  { title: '2024 Sagan Summer Workshop', role: 'Poster · Caltech, CA, USA', detail: 'July 20–26, 2024', description: 'Exploring the Inflated Radius of the Super Massive Super-Puff TOI-3757b with Atmospheric Models', link: ['https://nexsci.caltech.edu/workshop/2024/posters/Poster_NehaDushyanthaKumar_35.pdf', 'View the poster (PDF)'] },
 ]
 
 function Icon({ name, className = 'size-[18px]' }: { name: string; className?: string }) {
@@ -56,7 +37,7 @@ function Icon({ name, className = 'size-[18px]' }: { name: string; className?: s
   return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
-function Planet({ project, index }: { project: typeof projects[number]; index: number }) {
+function Planet({ project, index }: { project: typeof atlasProjects[number]; index: number }) {
   const uid = project.id
   const radius = [58, 49, 56][index]
   const [accent, ...colors] = [
@@ -225,28 +206,21 @@ function Home() {
 
 const textLink = 'inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 hover:decoration-2'
 
-function TextPage({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-[810px] px-5 py-12 sm:px-8 sm:py-16">
+function TextPage({ title, children, stars = false }: { title: string; children: ReactNode; stars?: boolean }) {
+  return <div className="relative isolate mx-auto w-full max-w-[810px] px-5 py-12 sm:px-8 sm:py-16">
+    {stars && <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 w-full text-white sm:h-48" viewBox="0 0 810 180" preserveAspectRatio="none">
+      <g fill="none" stroke="currentColor" strokeOpacity=".23" strokeDasharray="1 7" strokeLinecap="round">
+        <path vectorEffect="non-scaling-stroke" d="M0 158C213 187 414 32 810 30"/>
+        <path vectorEffect="non-scaling-stroke" d="M0 172C216 199 447 48 810 45"/>
+      </g>
+      <g fill="currentColor" opacity=".56">
+        <circle cx="33" cy="40" r="1.4"/><circle cx="150" cy="146" r="1.6"/><circle cx="300" cy="30" r="1.3"/><circle cx="472" cy="45" r="1.3"/><circle cx="592" cy="83" r="1.5"/><circle cx="736" cy="22" r="1.3"/><circle cx="786" cy="123" r="1.5"/>
+      </g>
+      <path vectorEffect="non-scaling-stroke" d="M680 50v10m-5-5h10M64 126v8m-4-4h8" fill="none" stroke="currentColor" strokeOpacity=".5"/>
+    </svg>}
     <h1 className="border-b border-line pb-5 font-display text-[clamp(2.55rem,6vw,4.1rem)] leading-[1.04] tracking-[-.045em]">{title}</h1>
     {children}
   </div>
-}
-
-type EntryData = { id?: string; title: string; role: string; detail: string; description: string; link?: string[]; abstractSummary?: string }
-
-function Entry({ entry }: { entry: EntryData }) {
-  return <article id={entry.id} tabIndex={entry.id ? -1 : undefined} className="border-b border-line py-7 target:border-ink">
-    <h2 className="font-display text-[clamp(1.6rem,4vw,2.1rem)] leading-tight tracking-[-.025em]">{entry.title}</h2>
-    <p className="mt-3 text-[15px] font-semibold">{entry.role}</p>
-    <p className="mt-1 text-sm text-muted">{entry.detail}</p>
-    <p className="mt-3 text-[16px] leading-[1.7] text-muted">{entry.description}</p>
-    {entry.abstractSummary && <details className="mt-1"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold underline underline-offset-4">Abstract summary</summary><p className="text-[16px] leading-[1.7] text-muted">{entry.abstractSummary}</p></details>}
-    {entry.link && <a href={entry.link[0]} className={`mt-1 ${textLink}`}>{entry.link[1]} <Icon name="diagonal" className="size-4 shrink-0"/></a>}
-  </article>
-}
-
-function EntriesPage({ title, entries }: { title: string; entries: EntryData[] }) {
-  return <TextPage title={title}>{entries.map(entry => <Entry key={entry.title} entry={entry}/>)}</TextPage>
 }
 
 const router = createBrowserRouter([
@@ -255,11 +229,11 @@ const router = createBrowserRouter([
     Component: Layout,
     children: [
       { index: true, Component: Home },
-      { path: 'research', element: <EntriesPage title="Research Experiences" entries={projects}/> },
-      { path: 'experiences', element: <EntriesPage title="Other Experiences" entries={experiences}/> },
-      { path: 'conferences', element: <EntriesPage title="Conferences" entries={conferences}/> },
+      ...hugoPages.map(({ path, title, source }) => ({
+        path,
+        element: <TextPage title={title} stars><HugoContent source={source}/></TextPage>,
+      })),
       { path: 'cv', element: <TextPage title="Curriculum Vitae"><p className="mt-6 text-base leading-relaxed text-muted">A CV isn’t available to download yet. You can request a copy by email.</p><a href={`mailto:${profile.email}?subject=CV%20request`} className={`mt-2 ${textLink}`}><Icon name="mail" className="size-4"/> Request a copy</a></TextPage> },
-      { path: 'contact', element: <TextPage title="Contact Me"><p className="mt-6 text-base leading-relaxed text-muted">I’d love to hear from you about research or potential collaborations.</p><ul className="mt-3">{[[profile.email, `mailto:${profile.email}`, 'mail'], ['LinkedIn', profile.linkedin, 'diagonal'], ['GitHub', profile.github, 'diagonal']].map(([label, href, icon]) => <li key={href}><a href={href} className={textLink}><Icon name={icon} className="size-4"/> {label}</a></li>)}</ul></TextPage> },
       { path: '*', element: <TextPage title="Page not found"><Link to="/" className={`mt-4 ${textLink}`}>Back to home</Link></TextPage> },
     ],
   },

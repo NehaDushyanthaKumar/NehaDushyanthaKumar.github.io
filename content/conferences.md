@@ -20,7 +20,7 @@ summary: "Conferences"
 ## American Astronomical Society (AAS)  
 
 **Talk** | **Phoenix, AZ, USA**  
-*Duration: Januray 4, 2026 - January 8, 2026*
+*Duration: January 4, 2026 - January 8, 2026*
 
 **Abstract Title**: The Role of Intrinsic Temperature and Vertical Mixing in Characterizing Sub-Neptune Atmospheres.
 
