@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react'
 import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider, useLocation } from 'react-router'
 import { HugoContent, hugoPages } from './HugoContent'
+import { drawStarBurst, easeRange } from './homeStarBurst'
 
 const siteBase = import.meta.env.VITE_GITHUB_PAGES === '1' ? import.meta.env.BASE_URL : '/'
 
@@ -77,36 +78,14 @@ function Planet({ project, index }: { project: typeof atlasProjects[number]; ind
   )
 }
 
-function ResearchMap() {
-  const map = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const element = map.current
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (!element) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const bounds = element.getBoundingClientRect()
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / Math.min(bounds.height, window.innerHeight * .65)))
-      element.style.setProperty('--orbit-progress', motion.matches ? '1' : `${progress}`)
-    }
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update) }
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    motion.addEventListener('change', schedule)
-    return () => {
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      motion.removeEventListener('change', schedule)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [])
+const homePanel = 'min-h-[max(0px,calc(100dvh-var(--home-header)))] motion-safe:[grid-area:1/1]'
+
+function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
   return (
-    <section id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className="relative isolate overflow-hidden border-t border-line text-center">
-      <div className="mx-auto max-w-[1200px] px-5 pt-12 pb-10 sm:px-8 sm:pt-14">
+    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity)`}>
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-[min(2.75rem,4dvh)] sm:px-8 sm:pt-14 sm:pb-10">
         <h2 id="atlas-title" className="font-display text-[clamp(2.1rem,4vw,3.4rem)] leading-none tracking-[-.04em]">Research Experience</h2>
-        <div ref={map} className="relative mx-auto mt-5 grid max-w-[940px] sm:grid-cols-3">
+        <div className="relative mx-auto mt-3 grid max-w-[940px] sm:mt-5 sm:grid-cols-3">
           <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1 hidden h-[195px] w-full overflow-visible sm:block" viewBox="0 0 970 195" preserveAspectRatio="none">
             <path d="M0 119C179 3 358 16 499 85s298 92 471-15M0 151c169-104 319-108 483-38s342 68 487-15" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
           </svg>
@@ -117,8 +96,8 @@ function ResearchMap() {
             {[[4, 24], [12, 63], [31, 17], [35, 54], [41, 33], [59, 12], [65, 72], [72, 49], [87, 27], [96, 58], [21, 88]].map(([x, y], i) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={i % 3 === 0 ? 1.7 : 1} opacity={i % 3 === 0 ? .85 : .55}/>)}
           </svg>
           {atlasProjects.map((project, index) => (
-            <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-44 flex-col items-center justify-start rounded-xl px-1 pb-4 sm:px-3 sm:pb-5 ${index === 1 ? 'sm:pt-6' : ''}`}>
-              <span className="block w-full max-w-[194px] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px]">
+            <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-[min(11rem,19dvh)] flex-col items-center justify-start rounded-xl px-1 pb-3 sm:min-h-44 sm:px-3 sm:pb-5 ${index === 1 ? 'sm:pt-6' : ''}`}>
+              <span className="block w-full max-w-[min(194px,22dvh)] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px]">
                 <span className="flex justify-center transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"><span className="block w-full motion-safe:animate-[float_7s_ease-in-out_infinite] motion-safe:[animation-delay:var(--phase)]"><Planet project={project} index={index}/></span></span>
               </span>
               <span className="relative bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px]">{project.atlasLabel}</span>
@@ -177,10 +156,143 @@ function Layout() {
 
 function Home() {
   const [portraitFailed, setPortraitFailed] = useState(false)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const distanceRef = useRef<HTMLDivElement>(null)
+  const introRef = useRef<HTMLElement>(null)
+  const atlasRef = useRef<HTMLElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const focusAtlas = useRef(false)
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    const stage = stageRef.current
+    const distance = distanceRef.current
+    const intro = introRef.current
+    const atlas = atlasRef.current
+    const canvas = canvasRef.current
+    const header = document.querySelector('header')
+    if (!scene || !stage || !distance || !intro || !atlas || !canvas || !header) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let visible = true
+    let painted = false
+    let context: CanvasRenderingContext2D | null = null
+    let headerHeight = header.offsetHeight
+
+    function setPanelInert(panel: HTMLElement, inert: boolean) {
+      if (panel.inert !== inert) panel.inert = inert
+    }
+
+    const update = () => {
+      frame = 0
+      const reduced = motion.matches
+      const progress = reduced ? 0 : Math.max(0, Math.min(1, (headerHeight - scene.getBoundingClientRect().top) / Math.max(1, distance.offsetHeight)))
+      const introOpacity = 1 - easeRange(.04, .55, progress)
+      const atlasOpacity = easeRange(.48, .94, progress)
+      scene.style.setProperty('--intro-opacity', String(introOpacity))
+      scene.style.setProperty('--atlas-opacity', String(atlasOpacity))
+      scene.style.setProperty('--atlas-visibility', atlasOpacity > 0 ? 'visible' : 'hidden')
+      scene.style.setProperty('--orbit-progress', String(atlasOpacity))
+      setPanelInert(intro, !reduced && introOpacity <= .12)
+      setPanelInert(atlas, !reduced && atlasOpacity <= .6)
+
+      if (focusAtlas.current && (reduced || progress >= .96)) {
+        focusAtlas.current = false
+        atlas.focus({ preventScroll: true })
+      }
+
+      if (reduced || progress <= .07 || progress >= .95) {
+        if (painted) context?.clearRect(0, 0, canvas.width, canvas.height)
+        painted = false
+        return
+      }
+
+      if (!visible || document.hidden) return
+      context ??= canvas.getContext('2d')
+      if (!context) return
+      const ratio = Math.min(1.5, window.devicePixelRatio || 1)
+      const width = canvas.clientWidth
+      const height = canvas.clientHeight
+      if (!width || !height) return
+      const pixelWidth = Math.round(width * ratio)
+      const pixelHeight = Math.round(height * ratio)
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight
+      context.setTransform(1, 0, 0, 1, 0, 0)
+      context.clearRect(0, 0, pixelWidth, pixelHeight)
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      drawStarBurst(context, width, height, progress)
+      painted = true
+    }
+
+    const schedule = () => {
+      if (!frame && visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(update)
+    }
+    const syncSize = () => {
+      headerHeight = header.offsetHeight
+      scene.style.setProperty('--home-header', `${headerHeight}px`)
+      schedule()
+    }
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+    const onMotionChange = () => {
+      stop()
+      update()
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) stop()
+      else schedule()
+    }
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) schedule()
+      else stop()
+    })
+    intersection.observe(stage)
+    const resize = new ResizeObserver(syncSize)
+    resize.observe(header)
+    resize.observe(stage)
+    resize.observe(canvas)
+    syncSize()
+    onMotionChange()
+    window.addEventListener('scroll', schedule, { passive: true })
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    motion.addEventListener('change', onMotionChange)
+    return () => {
+      stop()
+      resize.disconnect()
+      intersection.disconnect()
+      window.removeEventListener('scroll', schedule)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      motion.removeEventListener('change', onMotionChange)
+    }
+  }, [])
+
+  function scrollToResearch(event: MouseEvent<HTMLAnchorElement>) {
+    const scene = sceneRef.current
+    const distance = distanceRef.current
+    const atlas = atlasRef.current
+    if (!scene || !distance || !atlas || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      atlas.scrollIntoView({ behavior: 'instant' })
+      atlas.focus({ preventScroll: true })
+      return
+    }
+    const headerHeight = document.querySelector('header')?.offsetHeight ?? 66
+    focusAtlas.current = true
+    window.scrollTo({ top: scene.getBoundingClientRect().top + window.scrollY + distance.offsetHeight - headerHeight, behavior: 'smooth' })
+  }
+
   return (
-    <>
-      <section aria-labelledby="intro-title" className="px-5 pt-12 pb-9 text-center sm:px-8 sm:pt-14 sm:pb-10">
-        <div className="relative isolate mx-auto w-full max-w-[416px]">
+    <div ref={sceneRef} className="relative [--home-header:66px] [--intro-opacity:1] [--atlas-opacity:0]">
+      <div ref={stageRef} className="isolate motion-safe:sticky motion-safe:top-(--home-header) motion-safe:grid motion-safe:items-start">
+      <section ref={introRef} aria-labelledby="intro-title" className={`${homePanel} flex flex-col items-center justify-center overflow-x-clip px-5 py-5 text-center sm:px-8 motion-safe:opacity-(--intro-opacity)`}>
+        <div className="relative isolate mx-auto w-full max-w-[min(416px,52dvh)]">
           <svg aria-hidden="true" className="pointer-events-none absolute -top-4 left-1/2 -z-10 h-[calc(100%+2rem)] w-[108%] -translate-x-1/2 sm:w-[144%] md:w-[172%]" viewBox="0 0 720 286" preserveAspectRatio="none">
             <g fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity=".37" strokeDasharray="1 6.5" strokeLinecap="round">
               <path vectorEffect="non-scaling-stroke" d="M18 219C99 242 223 202 369 140S620 40 706 66"/>
@@ -192,15 +304,18 @@ function Home() {
             </g>
           </svg>
           <div className="aspect-[1.64] overflow-hidden rounded-[12px] border border-line bg-surface">
-            {portraitFailed ? <div className="grid size-full place-content-center justify-items-center gap-3"><Icon name="orbit" className="size-10"/>Portrait unavailable</div> : <img src={profile.portrait} alt="Neha Dushyantha Kumar writing equations on a whiteboard" width="1100" height="733" className="size-full object-cover object-center"/>}
+            {portraitFailed ? <div className="grid size-full place-content-center justify-items-center gap-3"><Icon name="orbit" className="size-10"/>Portrait unavailable</div> : <img src={profile.portrait} alt="Neha Dushyantha Kumar writing equations on a whiteboard" width="1100" height="733" onError={() => setPortraitFailed(true)} className="size-full object-cover object-center"/>}
           </div>
         </div>
         <h1 id="intro-title" className="mx-auto mt-6 max-w-[840px] font-display text-[clamp(2.5rem,6.2vw,4.55rem)] leading-[1.06] tracking-[-.045em]">{profile.name}</h1>
         <p className="mt-4 text-[clamp(1rem,2.1vw,1.2rem)] text-muted">Postgraduate Researcher · University of St Andrews</p>
-        <a href="#atlas" aria-label="Scroll to research experience" className="mt-5 inline-grid size-11 place-items-center rounded-full border border-line hover:bg-surface"><Icon name="down"/></a>
+        <a href="#atlas" onClick={scrollToResearch} aria-label="Scroll to research experience" className="mt-5 inline-grid size-11 place-items-center rounded-full border border-line hover:bg-surface"><Icon name="down"/></a>
       </section>
-      <ResearchMap />
-    </>
+      <ResearchMap sectionRef={atlasRef}/>
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[max(0px,calc(100dvh-var(--home-header)))] w-full motion-reduce:hidden"/>
+      </div>
+      <div ref={distanceRef} aria-hidden="true" className="h-[100svh] motion-reduce:hidden"/>
+    </div>
   )
 }
 
