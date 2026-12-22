@@ -40,14 +40,14 @@ function Icon({ name, className = 'size-[18px]' }: { name: string; className?: s
 
 function Planet({ project, index }: { project: typeof atlasProjects[number]; index: number }) {
   const uid = project.id
-  const radius = [58, 49, 56][index]
+  const radius = 58
   const [accent, ...colors] = [
     ['#e4a488', '#eed0a5', '#a56252', '#56233d', '#291321'],
     ['#a6bcf6', '#d7e4ff', '#6d91c8', '#44447e', '#111931'],
     ['#dca2de', '#f4ccdb', '#aa597f', '#5d316e', '#251330'],
   ][index]
   return (
-    <svg aria-hidden="true" viewBox="0 0 212 166" className="h-auto w-[min(100%,212px)] overflow-visible">
+    <svg aria-hidden="true" viewBox="0 8 212 148" className="block h-auto w-full">
       <defs>
         <clipPath id={`${uid}-disc`}><circle cx="106" cy="82" r={radius}/></clipPath>
         <linearGradient id={`${uid}-base`} x1="0" x2="0.7" y1="0" y2="1" gradientUnits="objectBoundingBox">
@@ -56,10 +56,12 @@ function Planet({ project, index }: { project: typeof atlasProjects[number]; ind
         <radialGradient id={`${uid}-shade`} cx="32%" cy="24%" r="78%">
           <stop stopColor="#100b18" stopOpacity="0"/><stop offset=".56" stopColor="#100b18" stopOpacity=".04"/><stop offset="1" stopColor="#100b18" stopOpacity=".87"/>
         </radialGradient>
+        <radialGradient id={`${uid}-glow`}>
+          <stop stopColor={accent} stopOpacity=".34"/><stop offset=".72" stopColor={accent} stopOpacity=".23"/><stop offset="1" stopColor={accent} stopOpacity="0"/>
+        </radialGradient>
         <filter id={`${uid}-texture`}><feTurbulence type="fractalNoise" baseFrequency=".07 .29" numOctaves="3" seed={14 + index * 4}/><feColorMatrix type="saturate" values="0"/></filter>
       </defs>
-      <circle cx="106" cy="82" r={radius} fill={accent} className="opacity-30 blur-[22px]"/>
-      {index === 1 && <ellipse cx="106" cy="82" rx="94" ry="19" transform="rotate(-18 106 82)" fill="none" stroke={accent} strokeOpacity=".75" strokeWidth="2.7"/>}
+      <circle cx="106" cy="82" r="72" fill={`url(#${uid}-glow)`}/>
       <g clipPath={`url(#${uid}-disc)`}>
         <circle cx="106" cy="82" r={radius} fill={`url(#${uid}-base)`}/>
         <g transform={`rotate(${[-12, -19, 16][index]} 106 82)`}>
@@ -73,7 +75,6 @@ function Planet({ project, index }: { project: typeof atlasProjects[number]; ind
         <circle cx="106" cy="82" r={radius} fill={`url(#${uid}-shade)`}/>
       </g>
       <circle cx="106" cy="82" r={radius - .4} fill="none" stroke={accent} strokeOpacity=".32"/>
-      {index === 1 && <g transform="rotate(-18 106 82)" fill="none" stroke={accent}><path d="M12 82a94 19 0 0 0 188 0" strokeWidth="2.7"/><path d="M8 85a98 21 0 0 0 196 0" strokeOpacity=".5"/></g>}
     </svg>
   )
 }
@@ -82,16 +83,15 @@ const homePanel = 'motion-safe:[grid-area:1/1]'
 
 function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
   return (
-    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex min-h-(--home-atlas-height) items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity) lg:pb-[max(0px,calc(14dvh-var(--home-footer)))] lg:[@media(min-height:700px)]:pb-[max(0px,calc(28dvh-var(--home-footer)))]`}>
-      <div className="mx-auto w-full max-w-[1200px] px-5 py-3 sm:px-8 sm:[@media(min-height:501px)]:pt-14 sm:[@media(min-height:501px)]:pb-10">
-        <h2 id="atlas-title" className="font-display text-[clamp(2.1rem,4vw,3.4rem)] leading-none tracking-[-.04em] [@media(max-height:500px)]:text-[clamp(1.5rem,4vw,2rem)]">Research Experience</h2>
-        <p className="mt-1 text-sm leading-5 text-muted">Select a planet to explore the research</p>
-        <div className="relative mx-auto mt-2 grid max-w-[940px] sm:mt-1 sm:grid-cols-3">
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1 hidden h-[195px] w-full overflow-visible sm:block [@media(max-height:500px)]:h-full" viewBox="0 0 970 195" preserveAspectRatio="none">
-            <path d="M0 119C179 3 358 16 499 85s298 92 471-15M0 151c169-104 319-108 483-38s342 68 487-15" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
+    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex min-h-(--home-atlas-height) items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity) lg:[@media(min-height:600px)]:items-start lg:[@media(min-height:600px)]:pt-[clamp(2.5rem,5.5dvh,4.5rem)]`}>
+      <div className="mx-auto w-full max-w-[clamp(1280px,90vw,1536px)] px-5 py-2 sm:px-8">
+        <h2 id="atlas-title" className="font-display text-[clamp(1.5rem,8vw,2.1rem)] leading-none tracking-[-.04em] sm:text-[clamp(2.1rem,4vw,3.4rem)] [@media(max-height:500px)]:text-[clamp(1.5rem,4vw,2rem)]">Research Experience</h2>
+        <div className="relative mx-auto mt-1 grid max-w-[clamp(1200px,84vw,1440px)] [--planet-max:max(52px,calc((var(--home-atlas-height)-12.875rem)*.477))] sm:grid-cols-3 sm:[--planet-max:max(52px,calc((var(--home-atlas-height)-7.5rem)*1.43))] lg:[@media(min-height:600px)]:[--planet-max:max(52px,calc((var(--home-atlas-height)-14.5rem)*1.43))]">
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden size-full sm:block" viewBox="0 0 970 240" preserveAspectRatio="none">
+            <path d="M0 145C132 84 237 89 350 113S546 148 667 121 863 75 970 111M0 163C143 103 235 105 354 129S557 164 676 138 871 92 970 128" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
           </svg>
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full sm:hidden" viewBox="0 0 260 580" preserveAspectRatio="none">
-            <path d="M36 0C204 124 206 195 92 290S45 474 234 580M64 0C229 122 222 201 115 290S63 462 249 580" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
+            <path d="M36 0C204 124 206 195 92 290S45 474 234 580M64 0C229 122 222 201 115 290S63 462 249 580" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeOpacity=".44" strokeDasharray="1 7" strokeLinecap="round" fill="none"/>
           </svg>
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" fill="currentColor">
             {[[4, 24], [12, 63], [31, 17], [35, 54], [41, 33], [59, 12], [65, 72], [72, 49], [87, 27], [96, 58], [21, 88]].map(([x, y], i) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={i % 3 === 0 ? 1.7 : 1} opacity={i % 3 === 0 ? .85 : .55}/>)}
@@ -99,11 +99,11 @@ function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null>
           {atlasProjects.map((project, index) => {
             const lastWordStart = project.atlasLabel.lastIndexOf(' ') + 1
             return (
-              <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-11 flex-col items-center justify-start rounded-xl px-1 pb-2 sm:px-3 sm:[@media(min-height:501px)]:min-h-44 sm:[@media(min-height:501px)]:pb-5 ${index === 1 ? 'sm:pt-2 sm:[@media(min-height:501px)]:pt-6' : ''}`}>
-                <span className="block w-full max-w-[min(194px,calc(var(--home-atlas-height)*.235))] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px] sm:[@media(max-height:500px)]:max-w-[min(212px,32dvh)]">
+              <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[4, 7, 6][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-11 min-w-0 flex-col items-center rounded-xl px-1 pt-4 pb-0.5 sm:pb-1 lg:px-2 lg:[@media(min-height:600px)]:pt-7 ${index === 1 ? 'lg:[@media(min-height:600px)]:pt-10' : ''}`}>
+                <span className="block w-full max-w-(--planet-max) motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))]">
                   <span className="flex justify-center transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"><span className="block w-full motion-safe:animate-[float_7s_ease-in-out_infinite] motion-safe:[animation-delay:var(--phase)]"><Planet project={project} index={index}/></span></span>
                 </span>
-                <span className="relative bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px] [@media(max-height:500px)]:text-base lg:[@media(min-height:700px)]:-mx-2">
+                <span className="relative mt-2 bg-page px-1.5 font-display text-[19px] leading-tight underline-offset-4 group-hover:underline sm:mt-3 sm:text-[22px] sm:[@media(max-height:500px)]:mt-2.5 sm:[@media(max-height:500px)]:text-base lg:[@media(min-height:600px)]:mt-4 lg:[@media(min-height:600px)]:text-[26px]">
                   {project.atlasLabel.slice(0, lastWordStart)}
                   <span className="whitespace-nowrap">
                     {project.atlasLabel.slice(lastWordStart)}
