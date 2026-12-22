@@ -1,0 +1,10 @@
+{
+  "description": "Explore an astrophysics student’s portfolio featuring research, experiences, conferences, outreach, a CV, and contact details, with interactive celestial links to research projects.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
