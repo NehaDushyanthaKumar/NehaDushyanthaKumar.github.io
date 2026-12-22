@@ -1,0 +1,4 @@
+{
+  "installOn": ["make-portfolio/package.json", "make-portfolio/pnpm-lock.yaml"],
+  "restartOn": []
+}
