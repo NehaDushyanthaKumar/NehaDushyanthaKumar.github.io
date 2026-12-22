@@ -82,7 +82,7 @@ const homePanel = 'motion-safe:[grid-area:1/1]'
 
 function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
   return (
-    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex min-h-(--home-atlas-height) items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity) lg:pb-[max(0px,calc(14dvh-var(--home-footer)))]`}>
+    <section ref={sectionRef} id="atlas" tabIndex={-1} aria-labelledby="atlas-title" className={`${homePanel} relative isolate flex min-h-(--home-atlas-height) items-center overflow-hidden text-center motion-safe:[visibility:var(--atlas-visibility,hidden)] motion-safe:opacity-(--atlas-opacity) lg:pb-[max(0px,calc(14dvh-var(--home-footer)))] lg:[@media(min-height:700px)]:pb-[max(0px,calc(28dvh-var(--home-footer)))]`}>
       <div className="mx-auto w-full max-w-[1200px] px-5 py-3 sm:px-8 sm:[@media(min-height:501px)]:pt-14 sm:[@media(min-height:501px)]:pb-10">
         <h2 id="atlas-title" className="font-display text-[clamp(2.1rem,4vw,3.4rem)] leading-none tracking-[-.04em] [@media(max-height:500px)]:text-[clamp(1.5rem,4vw,2rem)]">Research Experience</h2>
         <p className="mt-1 text-sm leading-5 text-muted">Select a planet to explore the research</p>
@@ -96,17 +96,23 @@ function ResearchMap({ sectionRef }: { sectionRef: RefObject<HTMLElement | null>
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" fill="currentColor">
             {[[4, 24], [12, 63], [31, 17], [35, 54], [41, 33], [59, 12], [65, 72], [72, 49], [87, 27], [96, 58], [21, 88]].map(([x, y], i) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={i % 3 === 0 ? 1.7 : 1} opacity={i % 3 === 0 ? .85 : .55}/>)}
           </svg>
-          {atlasProjects.map((project, index) => (
-            <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-11 flex-col items-center justify-start rounded-xl px-1 pb-2 sm:px-3 sm:[@media(min-height:501px)]:min-h-44 sm:[@media(min-height:501px)]:pb-5 ${index === 1 ? 'sm:pt-2 sm:[@media(min-height:501px)]:pt-6' : ''}`}>
-              <span className="block w-full max-w-[min(194px,calc(var(--home-atlas-height)*.235))] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px] sm:[@media(max-height:500px)]:max-w-[min(212px,32dvh)]">
-                <span className="flex justify-center transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"><span className="block w-full motion-safe:animate-[float_7s_ease-in-out_infinite] motion-safe:[animation-delay:var(--phase)]"><Planet project={project} index={index}/></span></span>
-              </span>
-              <span className="relative inline-flex items-center justify-center gap-1.5 bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px] [@media(max-height:500px)]:text-base">
-                {project.atlasLabel}
-                <Icon name="diagonal" className="size-3.5 shrink-0 text-muted group-hover:text-ink group-focus-visible:text-ink"/>
-              </span>
-            </Link>
-          ))}
+          {atlasProjects.map((project, index) => {
+            const lastWordStart = project.atlasLabel.lastIndexOf(' ') + 1
+            return (
+              <Link key={project.id} to={`/research#${project.id}`} style={{ '--drift': `${[16, 24, 20][index]}px`, '--phase': `${-1.8 * index}s` } as CSSProperties} className={`group relative flex min-h-11 flex-col items-center justify-start rounded-xl px-1 pb-2 sm:px-3 sm:[@media(min-height:501px)]:min-h-44 sm:[@media(min-height:501px)]:pb-5 ${index === 1 ? 'sm:pt-2 sm:[@media(min-height:501px)]:pt-6' : ''}`}>
+                <span className="block w-full max-w-[min(194px,calc(var(--home-atlas-height)*.235))] motion-safe:[transform:translateY(calc((1_-_var(--orbit-progress,1))*var(--drift)))] sm:max-w-[212px] sm:[@media(max-height:500px)]:max-w-[min(212px,32dvh)]">
+                  <span className="flex justify-center transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"><span className="block w-full motion-safe:animate-[float_7s_ease-in-out_infinite] motion-safe:[animation-delay:var(--phase)]"><Planet project={project} index={index}/></span></span>
+                </span>
+                <span className="relative bg-page px-2 font-display text-[21px] leading-tight underline-offset-4 group-hover:underline sm:text-[22px] [@media(max-height:500px)]:text-base lg:[@media(min-height:700px)]:-mx-2">
+                  {project.atlasLabel.slice(0, lastWordStart)}
+                  <span className="whitespace-nowrap">
+                    {project.atlasLabel.slice(lastWordStart)}
+                    <Icon name="diagonal" className="ml-1.5 inline-block size-3.5 align-middle text-muted group-hover:text-ink group-focus-visible:text-ink"/>
+                  </span>
+                </span>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </section>
